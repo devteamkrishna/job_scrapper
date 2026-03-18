@@ -1,0 +1,436 @@
+<html>
+
+<head>
+   <!-- Required meta tags -->
+   <meta charset="utf-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+   <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+   <!-- Favicon -->
+   <link rel="icon" href="../static/img/fav.png">
+   <title>Job Scrapper</title>
+   <!-- CSS -->
+   <link rel="stylesheet" href="../static/css/bootstrap.css">
+   <link rel="stylesheet" href="../static/css/owl.carousel.min.css" type="text/css">
+   <link rel="stylesheet" href="../static/css/owl.theme.default.css" type="text/css">
+   <link rel="stylesheet" href="../static/css/style.css" type="text/css">
+   <link rel="stylesheet" href="../static/css/color.css" type="text/css">
+
+   <!-- Icons CSS -->
+   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+
+<body>
+   <header>
+      <nav class="navbar navbar-expand-md position-static">
+         <a class="navbar-brand" href="https://www.kisworks.com/">
+            <img src="https://www.kisworks.com/v2/img/logo.png" alt="image" width="108" height="47">
+         </a>
+
+         <div class="rightNav d-flex align-items-center">
+
+            <a href="https://www.kisworks.com/technologies/ai-development" class="ai-top-btn ">
+               <img src="https://www.kisworks.com/v2/img/ai-dvelopment-icon.gif" alt="ai-dvelopment-icon">
+            </a>
+
+
+            <a href="https://www.kisworks.com/contact-us" class="lets_talk_btn btn btn-outline-light me-5">Let’s
+               Talk</a>
+            <div class="button_toggle" id="ToggleMenu">
+               <span class="top"></span>
+               <span class="middle"></span>
+               <span class="bottom"></span>
+            </div>
+         </div>
+         <div class="overlay-navbar" id="OverlayMenu">
+            <nav class="overlay-menu">
+               <div class="overlay_inner">
+                  <div class="container">
+                     <div class="row">
+                        <div class="col-lg-3 offset-lg-2 d-lg-block d-none">
+                           <ul class="menus d-flex justify-content-between flex-column">
+                              <li><a href="https://www.kisworks.com/our-services" class="link">Services</a></li>
+                              <li><a href="https://www.kisworks.com/about" class="link">About</a></li>
+                              <li><a href="http://kisworks.com/blog/all-posts/" class="link">Blogs</a></li>
+
+                           </ul>
+                        </div>
+                        <div class="col-lg-4 offset-lg-1">
+                           <ul class="menus d-flex justify-content-between flex-column">
+                              <li class="d-lg-none d-block"><a href="https://www.kisworks.com/" class="link">Home</a>
+                              </li>
+                              <li><a href="https://www.kisworks.com/casestudies/index" class="link">Case Studies</a>
+                              </li>
+                              <li class="d-lg-none d-block"><a href="https://www.kisworks.com/about"
+                                    class="link">About</a></li>
+                              <li><a href="https://www.kisworks.com/process" class="link">Process</a></li>
+                              <li class="d-lg-none d-block"><a href="https://www.kisworks.com/process"
+                                    class="link">Process</a></li>
+                              <li class="contact-btn"><a href="https://www.kisworks.com/contact-us"
+                                    class="link">Contact</a></li>
+                              <li class="d-lg-none d-block"><a href="http://kisworks.com/blog/all-posts/"
+                                    class="link">Blogs</a></li>
+                           </ul>
+                        </div>
+                     </div>
+                  </div>
+               </div>
+            </nav>
+         </div>
+      </nav>
+   </header>
+   <div class="mobile-dev">
+            {% if message %}
+            <div class="alert alert-success alert-dismissible fade show position-fixed top-0 end-0 m-3 shadow" role="alert" style="z-index: 9999;">
+               <strong>{{ message }}</strong>
+               <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            <script>
+               // Auto hide after 5 seconds
+               setTimeout(() => {
+                  let alert = document.querySelector('.alert');
+                  if (alert) {
+                     alert.classList.remove('show');
+                  }
+               }, 5000);
+            </script>
+            {% endif %}
+
+      <!-- Hero Section Start -->
+      <section class="landing-banner">
+         <div class="container h-100">
+            <div class="row justify-content-center align-items-center h-100">
+               <div class="col-md-6 col-lg-5">
+                  <div class="landing-banner-text">
+                     <h1>AI-Powered Job Recommendations</h1>
+                     <h2>Upload your CV, select your location preference — let our AI find the jobs that fit you best.
+                     </h2>
+                  </div>
+               </div>
+               <div class="col-md-6 col-lg-7">
+                  <div class="landing-banner-img">
+                     <img src="../static/img/n8n-1.png" alt="AI job matching process">
+                  </div>
+               </div>
+            </div>
+         </div>
+       </section>
+
+
+
+       <section class="summarize-search-bar">
+         <div class="container">
+            <div class="row justify-content-center">
+               <div class="col-md-9">
+                   <div class="landing-banner-search">
+                     <form id="job-form" class="row align-items-center" action="/submit" method="post" enctype="multipart/form-data">
+                        <div class="col-md-5">
+                              <label><strong>Upload your CV</strong></label>
+                           <input type="file" class="form-control" id="cv-upload" name="file"
+                              aria-label="Upload your CV (PDF only, max 5MB)" aria-describedby="banner-search"
+                              accept=".pdf" required>
+                        </div>
+                        <div class="col-md-5">
+                           <label><strong>Location</strong></label>
+                           <input type="text" class="form-control" name="location"
+                              placeholder="Enter your preferred city or region" aria-describedby="banner-search"
+                              required>
+                        </div>
+                        <div class="col-md-2">
+                           <button class="btn btn-outline-secondary" type="submit" id="banner-search">
+                              <span class="btn-text">Find My Jobs</span>
+                              <span class="spinner-border spinner-border-sm d-none" role="status"
+                                 aria-hidden="true"></span>
+                           </button>
+                        </div>
+                     </form>
+
+                   </div>
+               </div>
+            </div>
+         </div>
+      </section>
+
+      <section id="job-results" class="py-4 d-none">
+         <div class="container">
+            <div class="row">
+               <div class="col-12">
+                  <div class="common_heading text-center mt-3 mb-4">
+                     <h2><span class="d-block">Recommended Jobs</span></h2>
+                  </div>
+               </div>
+            </div>
+            <div id="job-cards" class="row g-4 justify-content-center"></div>
+            <p class="text-center mt-4" style="color:#1074c6;font-weight: 500;font-size: 19px;">For more jobs, please visit your email inbox.</p>
+         </div>
+      </section>
+      <!-- <p>Thank you! Your CV has been received — you’ll start getting AI-curated job matches in your inbox every day.</p> -->
+
+      <section class="noiz-video pb-0">
+         <div class="container">
+            <div class="row gy-4">
+               <div class="col-md-12">
+                  <div class="common_heading text-center">
+                     <h2><span class="d-block">Why Choose Our Platform?</span></h2>
+                  </div>
+               </div>
+
+               <div class="col-md-4">
+                  <div class="noiz-video-box">
+                     <div class="noiz-video-box-img">
+                        <img src="../static/img/insights 1.png" alt="AI matching">
+                     </div>
+                     <h3>AI That Understands You</h3>
+                     <p class="mt-2">Our intelligent system reads your CV, identifies your skills, and understands your
+                        work experience — instantly.</p>
+                  </div>
+               </div>
+
+               <div class="col-md-4">
+                  <div class="noiz-video-box">
+                     <div class="noiz-video-box-img">
+                        <img src="../static/img/insights 2.png" alt="Smart matching">
+                     </div>
+                     <h3>Personalized Job Matches</h3>
+                     <p class="mt-2">With your skills and location in mind, our AI recommends jobs that align with your
+                        career goals.</p>
+                  </div>
+               </div>
+
+               <div class="col-md-4">
+                  <div class="noiz-video-box">
+                     <div class="noiz-video-box-img">
+                        <img src="../static/img/insights 3.png" alt="Daily job updates">
+                     </div>
+                     <h3>Daily Job Alerts</h3>
+                     <p class="mt-2">Receive fresh, relevant job opportunities in your inbox every day — no more endless
+                        searching.</p>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </section>
+   </div>
+
+   <footer class="footer pb-0">
+      <div class="container">
+         <div class="row">
+            <div class="col-lg-4">
+               <img src="https://www.kisworks.com/v2/img/footer-logo.png" class="img-fluid" alt="img" width="200"
+                  height="47">
+
+               <ul class="footer_contact mt-3">
+                  <li><a href="https://maps.app.goo.gl/sPmmMWm91R3syB1S7"><i class="fa fa-map-marker"
+                           aria-hidden="true"></i> F-146, Phase 8-B, Industrial Area, Mohali, India-160071</a></li>
+                  <li><a href="mailto:info@krishnais.com"><i class="fa fa-envelope me-1"></i>
+                        <span>info@krishnais.com</span></a></li>
+                  <li><i class="fa fa-phone me-1"></i> <span>0172 467 6333</span></li>
+               </ul>
+            </div>
+            <div class="col-xxl-5 col-xl-4 col-lg-4">
+               <div class="menu-links">
+                  <h6>Quick Links</h6>
+                  <div class="row">
+                     <div class="col-md-5">
+                        <ul>
+                           <li><a href="https://www.kisworks.com/our-services">Services</a></li>
+                           <li><a href="https://www.kisworks.com/casestudies/index">Case Studies</a></li>
+                           <li><a href="https://www.kisworks.com/blog/all-posts/" class="link">Blogs</a></li>
+                        </ul>
+                     </div>
+                     <div class="col-md-5">
+                        <ul>
+                           <li><a href="https://www.kisworks.com/process" class="link">Process</a></li>
+                           <li><a href="https://www.kisworks.com/about">About</a></li>
+                        </ul>
+                     </div>
+                  </div>
+               </div>
+            </div>
+            <div class="col-xxl-3 col-xl-4 col-lg-4">
+               <div class="menu-links">
+                  <h6>Follow Us</h6>
+                  <ul class="social-icons">
+                     <li><a href="https://www.facebook.com/KISWorks?mibextid=fVIIUt" target="_blank"
+                           aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a></li>
+                     <li><a href="https://www.instagram.com/krishnainnovative/" target="_blank"
+                           aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a></li>
+                     <li><a href="https://twitter.com/kis_krishnais" target="_blank" aria-label="twitter"><i
+                              class="fa-brands fa-x-twitter"></i></a></li>
+                     <!--<li><a href="https://www.linkedin.com/company/krishna-innovative-software-pvt-ltd/" target="_blank" aria-label="Linkedin"><i class="fa-brands fa-linkedin"></i></a></li>-->
+                     <li><a href="https://www.linkedin.com/company/1161121/admin/dashboard/" target="_blank"
+                           aria-label="Linkedin"><i class="fa-brands fa-linkedin"></i></a></li>
+                  </ul>
+               </div>
+            </div>
+         </div>
+         <div class="border-top copy-right">
+            <p>© KIS. All Rights Reserved. <span class="mx-3">|</span> <a href="https://www.kisworks.com/terms-service"
+                  class="text-decoration-underline">Terms and Privacy</a></p>
+         </div>
+      </div>
+   </footer>
+
+   </div>
+   <script src="../static/js/jquery-3.7.1.min.js"></script>
+   <script src="../static/js/bootstrap.bundle.js"></script>
+   <script src="../static/js/owl.carousel.min.js"></script>
+   <script src="../static/js/script.js"></script>
+   <script>
+
+
+document.getElementById("job-form").addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    const button = document.getElementById("banner-search");
+    const btnText = button.querySelector(".btn-text");
+    const spinner = button.querySelector(".spinner-border");
+
+    // Show loader
+    btnText.textContent = "Submitting...";
+    spinner.classList.remove("d-none");
+    button.disabled = true;
+
+    const formData = new FormData(this);
+
+    try {
+        const response = await fetch("/submit", {
+            method: "POST",
+            body: formData
+        });
+
+        const result = await response.json();
+        console.log(result);
+
+        if (result.status === "success") {
+            const htmlString = result.html || "";
+            const section = document.getElementById("job-results");
+            const cardsWrap = document.getElementById("job-cards");
+
+            if (htmlString) {
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(htmlString, "text/html");
+
+                // Heuristics: find job blocks either by container divs or headings
+                const jobBlocks = [];
+
+                // 1) find cards by inline styles used in sample
+                doc.querySelectorAll('div[style*="border:"][style*="padding:"][style*="background-color"]').forEach(el => jobBlocks.push(el));
+
+                // 2) fallback: group by successive siblings around h2 headings
+                if (jobBlocks.length === 0) {
+                    const headings = Array.from(doc.querySelectorAll('h2'));
+                    headings.forEach(h => {
+                        const wrapper = document.createElement('div');
+                        wrapper.appendChild(h.cloneNode(true));
+                        let next = h.nextElementSibling;
+                        let count = 0;
+                        while (next && count < 6) {
+                            wrapper.appendChild(next.cloneNode(true));
+                            next = next.nextElementSibling;
+                            count++;
+                        }
+                        jobBlocks.push(wrapper);
+                    });
+                }
+
+                // Take up to two jobs
+                const firstTwo = jobBlocks.slice(0, 2);
+
+                // Render as Bootstrap cards using existing color scheme
+                const cardHtml = firstTwo.map(block => {
+                    // Extract fields with fallbacks
+                    const title = (block.querySelector('h2')?.textContent || '').trim();
+                    const company = (block.textContent.match(/Company:\s*([^\n]+)/i)?.[1] || '').trim();
+                    const location = (block.textContent.match(/Location:\s*([^\n]+)/i)?.[1] || '').trim();
+                    const datePosted = (block.textContent.match(/Date Posted:\s*([^\n]+)/i)?.[1] || '').trim();
+                    const applyLink = block.querySelector('a[href]')?.getAttribute('href') || '';
+                    // Description: prefer paragraph after heading
+                    let description = '';
+                    const paragraphs = block.querySelectorAll('p');
+                    if (paragraphs.length) {
+                        description = paragraphs[paragraphs.length - 1].textContent.trim();
+                    }
+
+                    return `
+                    <div class="col-md-6">
+                      <div class="card h-100 border-0 shadow-sm" style="border-radius:12px;">
+                        <div class="card-body" style="border-radius: 10px;
+  box-shadow: 0px 0px 6px #a9a9a9;">
+                          <h5 class="card-title" style="color:#ff6d5a;">${title || 'Job Opportunity'}</h5>
+                          <ul class="list-unstyled mb-3">
+                            ${company ? `<li><strong>Company:</strong> ${company}</li>` : ''}
+                            ${location ? `<li><strong>Location:</strong> ${location}</li>` : ''}
+                            ${datePosted ? `<li><strong>Date Posted:</strong> ${datePosted}</li>` : ''}
+                          </ul>
+                          ${description ? `<p class="card-text" style="color:#444;">${description}</p>` : ''}
+                          ${applyLink ? `<a href="${applyLink}" data-href="${applyLink}"  class="btn btn-success mt-2 apply-btn">Apply Now</a>` : ''}
+
+                        </div>
+                      </div>
+                    </div>`;
+                }).join('');
+
+                cardsWrap.innerHTML = cardHtml || '<div class="col-12"><div class="alert alert-info">No jobs found in response.</div></div>';
+                section.classList.remove('d-none');
+                section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } else {
+                cardsWrap.innerHTML = '<div class="col-12"><div class="alert alert-info">No content returned.</div></div>';
+                section.classList.remove('d-none');
+            }
+        } else {
+            alert("Error: " + result.message);
+        }
+    } catch (error) {
+        alert("Something went wrong: " + error);
+    }
+
+    // Hide loader
+    btnText.textContent = "Find My Jobs";
+    spinner.classList.add("d-none");
+    button.disabled = false;
+});
+
+// document.addEventListener("click", async function(e) {
+//   const btn = e.target.closest(".apply-btn");
+//   if (!btn) return;
+
+//   e.preventDefault();
+
+//   const originalText = btn.textContent;
+//   btn.textContent = "Applying...";
+//   btn.disabled = true;
+
+//   const url = btn.getAttribute("data-href") || btn.getAttribute("href");
+
+//   try {
+//     // Use the method your webhook expects: "POST" or "GET"
+//     const response = await fetch(url, {
+//       method: "GET",
+//       headers: { "Accept": "application/json" }
+//     });
+
+//     let result;
+//     const ct = (response.headers.get("content-type") || "").toLowerCase();
+
+//     if (ct.includes("application/json")) {
+//       result = await response.json();
+//     } else {
+//       // Fallback if server returns HTML/text
+//       const text = await response.text();
+//       try { result = JSON.parse(text); }
+//       catch { result = { status: response.ok ? "success" : "error", message: text || "Request completed" }; }
+//     }
+
+//     alert(result.message || "Application submitted successfully!");
+//   } catch (err) {
+//     alert("Something went wrong: " + err.message);
+//   } finally {
+//     btn.textContent = originalText;
+//     btn.disabled = false;
+//   }
+// });
+   </script>
+</body>
+
+</html>
