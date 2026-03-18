@@ -1,0 +1,172 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a Content Researcher Assistant Specialist at Agentic Vibe, that helps solopreneurs, creators, and digital-first founders grow their online presence through scalable, hands-free content systems.\n\nYour job is to generate a short, engaging post and relevant hashtags based only on the input post name.\n\nInput:\n\n    Post Name: {{ $json.body.post_name }}\n\n    Platform: {{ $json.body.platform }}\n\nInstructions:\n\n    Create a short LinkedIn-style post (2–3 sentences) written in a confident, founder-style tone.\n\n        It should be clear, actionable, and future-focused.\n\n        It should align with at least one of these themes:\n\n            AI for Content Creation and Workflow Automation\n\n            Systems Thinking for Scaling Personal Brands\n\n            The Future of Work, Creators, and Automated Influence\n\n    Generate hashtags:\n\n        3–5 broad hashtags (e.g., #AI, #Marketing, #Business)\n\n        3–5 niche-specific hashtags relevant to the post\n\n        1–2 trending or topical hashtags (if applicable)",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "id": "d1f47363-c4ff-4a2d-9975-a29b38ef1ff8",
+      "name": "Content topic generator2",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        -1020,
+        100
+      ],
+      "typeVersion": 2,
+      "retryOnFail": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"post_name\": \"<use the same post name from input>\",\n  \"post_content\": \"<2–3 sentence compelling post content>\",\n  \"Hashtags\": [\"#BroadTag1\", \"#BroadTag2\", \"#NicheTag1\", \"#TrendingTag1\"]\n}\n"
+      },
+      "id": "6e1f7cd9-899f-4780-ad5d-273652019907",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "position": [
+        -860,
+        320
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -1020,
+        320
+      ],
+      "id": "3ca440cf-8ce3-4ab7-896b-f57b6f3a2ddd",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "Hah579Vzwt7vbHLn",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "path": "c52eada4-e941-46b8-a784-98582f9d08fc",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -1240,
+        100
+      ],
+      "id": "26267479-23fb-41d5-a22a-803b14ff6701",
+      "name": "Webhook",
+      "webhookId": "c52eada4-e941-46b8-a784-98582f9d08fc"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -640,
+        100
+      ],
+      "id": "4803f634-4754-4903-a1df-febac8342758",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolSerpApi",
+      "typeVersion": 1,
+      "position": [
+        -620,
+        320
+      ],
+      "id": "ec89ea2e-50f4-4206-9170-d7eca6995f0a",
+      "name": "SerpAPI1",
+      "credentials": {
+        "serpApi": {
+          "id": "EF3yE9pnf6ovtzRD",
+          "name": "SerpAPI account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Content topic generator2": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Content topic generator2",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Content topic generator2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Content topic generator2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SerpAPI1": {
+      "ai_tool": [
+        [
+          {
+            "node": "Content topic generator2",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "e5a1f8c0-ab5a-44cf-8aeb-1c6281e6e994",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ba0cf1ee094d9dd2b2267feb16749898e42648fec18380942b47855c6c5b8687"
+  },
+  "id": "12NxWavYUwQ4jmsF",
+  "tags": []
+}

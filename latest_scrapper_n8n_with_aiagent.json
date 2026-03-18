@@ -1,0 +1,215 @@
+{
+  "name": "My workflow 4",
+  "nodes": [
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n  \"location\": \"{{ $json.body.loaction }}\",\n  \"designation\": \"{{ $json.body.query }}\"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        0
+      ],
+      "id": "9cb43deb-6160-4d7c-bf50-84255bef6568",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "path": "c3b1ac4a-12bb-42ec-b658-39c868179b10",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -80,
+        0
+      ],
+      "id": "f1391782-7e0f-4aba-976f-5d2c70e23b09",
+      "name": "Webhook",
+      "webhookId": "c3b1ac4a-12bb-42ec-b658-39c868179b10"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1300,
+        0
+      ],
+      "id": "b0ea2624-2cd3-4d67-9b4a-f9086a14e3f7",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://5b6d-103-164-67-230.ngrok-free.app/scrape-indeed-jobs/",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "location",
+              "value": "={{ $json.location }}"
+            },
+            {
+              "name": "designation",
+              "value": "={{ $json.designation }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        600,
+        0
+      ],
+      "id": "0d2a1fe6-3a6f-4df7-bf3b-97fbce66a79d",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        840,
+        220
+      ],
+      "id": "dda81acf-c574-47c9-a63f-c2780a2ca909",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "Hah579Vzwt7vbHLn",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Convert the raw job data inside the <raw> tag into clean JSON format.\nEach job entry includes the following fields:\n• \"title (job title)\"\n• \"company (company name)\"\n• \"location (job location)\"\n• \"date_posted (how long ago it was posted)\"\n\nThe raw data is a single string containing multiple job entries separated by newline characters (\\n) and bullet points (•).\nPlease remove all newline characters and ensure each job is a separate JSON object with the specified fields.\n\nExample input:\n<raw>{{ $json.result.raw }}</raw>\n\nExpected output:\nA JSON array of job objects.",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        860,
+        0
+      ],
+      "id": "e8d70289-727a-4cbb-a6fe-d7f4e286c24a",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "[\n  {\n    \"title\": \"Python Developer\",\n    \"company\": \"QSS Technosoft Limited\",\n    \"location\": \"Mohali, Punjab\",\n    \"date_posted\": \"30+ days ago\"\n  },\n    {\n    \"title\": \"Python Developer\",\n    \"company\": \"QSS Technosoft Limited\",\n    \"location\": \"Mohali, Punjab\",\n    \"date_posted\": \"30+ days ago\"\n  }\n]"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1060,
+        220
+      ],
+      "id": "60ab8d92-da9a-4b07-ac81-4f7190459584",
+      "name": "Structured Output Parser"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "70886e26-d8d7-4a14-873b-1ff9cb998c92",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ba0cf1ee094d9dd2b2267feb16749898e42648fec18380942b47855c6c5b8687"
+  },
+  "id": "9egnafiGoXwxZJSH",
+  "tags": []
+}

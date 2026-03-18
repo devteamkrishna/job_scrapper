@@ -1,0 +1,1518 @@
+{
+  "name": "AUTO SKILL GAP KISWORKS",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "=file",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        220,
+        420
+      ],
+      "id": "8efc0f1e-cca6-4a19-9699-a2605ddd6c02",
+      "name": "Extract from File",
+      "alwaysOutputData": true,
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Extract the following information from the given CV text:\n\n1. Name  \n2. Email address  \n3. Total work experience in years (if multiple roles, sum them up)  \n4. List of skills mentioned  \n5. Identify the major skill or technology the user should focus on when searching for job posts, based on the work experience and skills.  \n\nThe required job location is: {{ $('Webhook1').item.json.body.location }}  \n\nThe CV text is as follows:\n\n{{ $json.text }}\n",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        440,
+        420
+      ],
+      "id": "9e536c25-41ce-429b-820f-0063b953288e",
+      "name": "AI Agent2"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "4d100123-dc2b-4bce-8279-ee0bfcc9bb7b",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        420
+      ],
+      "id": "c349b958-0fcd-44ce-b67c-7691d5befac4",
+      "name": "Webhook1",
+      "webhookId": "4d100123-dc2b-4bce-8279-ee0bfcc9bb7b"
+    },
+    {
+      "parameters": {
+        "model": "meta-llama/llama-4-maverick-17b-128e-instruct",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        460,
+        640
+      ],
+      "id": "f1e7ba10-494f-4b2f-9745-4f7056c4b36b",
+      "name": "Groq Chat Model2",
+      "credentials": {
+        "groqApi": {
+          "id": "m0QRvoAFCroyaf49",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "535ba7ff-8480-46db-8e38-409546f1bb7f",
+              "name": "name",
+              "value": "={{ $('AI Agent2').item.json.output.name }}",
+              "type": "string"
+            },
+            {
+              "id": "559ae76b-a3ee-4356-8c39-507281372f44",
+              "name": "email",
+              "value": "={{ $('AI Agent2').item.json.output.email }}",
+              "type": "string"
+            },
+            {
+              "id": "44d69d86-856e-4924-8bb0-8f2fc91761b3",
+              "name": "work_experience",
+              "value": "={{ $('AI Agent2').item.json.output.work_experience }}",
+              "type": "number"
+            },
+            {
+              "id": "c7424b26-10ee-4973-8b7f-6e9522f0d7bb",
+              "name": "skills",
+              "value": "={{ $('AI Agent2').item.json.output.skills }}",
+              "type": "array"
+            },
+            {
+              "id": "23b24abe-0b6b-43f0-8ca4-d930b10ffcb1",
+              "name": "major_skill",
+              "value": "={{ $('AI Agent2').item.json.output.major_skill }}",
+              "type": "string"
+            },
+            {
+              "id": "b2032a42-6479-4c82-8ea0-1f6e564801eb",
+              "name": "location",
+              "value": "={{ $('AI Agent2').item.json.output.location }}",
+              "type": "string"
+            },
+            {
+              "id": "4ac02002-f0a1-4a5b-adb2-70a086afd765",
+              "name": "cv",
+              "value": "={{ $json.cv }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1020,
+        420
+      ],
+      "id": "53edbb89-f2ea-4d3b-8f7b-5de90f3718f5",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"name\": \"\",\n  \"email\": \"\",\n  \"work_experience\": 0,\n  \"skills\": [],\n  \"major_skill\": \"\",\n  \"location\": \"\"\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        580,
+        640
+      ],
+      "id": "1e3f5db9-75f4-4f62-8078-5e518ad03f39",
+      "name": "Structured Output Parser2"
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "collection": "skill_gap_finder_users",
+        "fields": "name, email, work_experience, skills, major_skill, location,  cv",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.2,
+      "position": [
+        1240,
+        420
+      ],
+      "id": "0ed4ea2d-c726-4398-8836-67a32f492c30",
+      "name": "MongoDB2",
+      "credentials": {
+        "mongoDb": {
+          "id": "pmocupn47olIXuSs",
+          "name": "MongoDB account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "google_jobs",
+        "q": "={{ $json.major_skill }} in {{ $json.location }}",
+        "additionalFields": {},
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-serpapi.serpApi",
+      "typeVersion": 1,
+      "position": [
+        1680,
+        220
+      ],
+      "id": "54131f75-1919-415a-8b71-6fe4d3a5a1f0",
+      "name": "Google_jobs search2",
+      "credentials": {
+        "serpApi": {
+          "id": "vZpUgUDPTvRr6dkI",
+          "name": "SerpAPI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "91ce2b2b-b28c-464f-946a-b18cc337ef98",
+              "name": "jobs_results",
+              "value": "={{ $json.jobs_results }}",
+              "type": "array"
+            },
+            {
+              "id": "ed5f4adb-0d66-431a-884f-4e847436e6d7",
+              "name": "work_experience",
+              "value": "={{ $('MongoDB2').item.json.work_experience }}",
+              "type": "string"
+            },
+            {
+              "id": "5cd82169-71da-4492-9925-367907c0f159",
+              "name": "skills",
+              "value": "={{ $('MongoDB2').item.json.skills }}",
+              "type": "array"
+            },
+            {
+              "id": "85b02ef2-fc6b-4efc-bdab-f2c846dd5f7e",
+              "name": "major_skill",
+              "value": "={{ $('MongoDB2').item.json.major_skill }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1900,
+        220
+      ],
+      "id": "ac1c69bc-a4df-4e4d-8d18-94908ca70a3f",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are given:\n\n- Job results: {{ $json.data }} \n Each job includes fields such as title, company_name, location, required_skills (list), experience_required (years), description, and date_posted.\n- The user's skills: {{ $('Edit Fields1').item.json.skills }}  \n- The user's total work experience in years: {{ $('Edit Fields1').item.json.work_experience }}  \n- The user's major skill: {{ $('Edit Fields1').item.json.major_skill }}\n\nYour task:\n\n1. Filter the job results to include **only** jobs where:\n   - The job's required skills include the user's major skill or any closely related technologies/frameworks (e.g., if major skill is \"Python\", also consider \"Django\", \"Flask\", \"FastAPI\").\n   - The required experience for the job is less than or equal to the user's total work experience in years.\n\n2. For each selected job, output the following fields exactly as JSON objects in a JSON array:\n   - title (job title)\n   - company (company name)\n   - location (job location)\n   - required_skills (as a comma-separated string or array)\n   - experience_required (years required)\n   - description (short summary or full description)\n   - date_posted (in a readable format)\n\nIf no jobs match the criteria, return an empty JSON array: `[]`\n\nOnly output the JSON array and nothing else.\n",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        2340,
+        120
+      ],
+      "id": "a56cfb2a-edba-41a4-8a24-ec40d0477f3d",
+      "name": "AI Agent4"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        2360,
+        340
+      ],
+      "id": "3982a66c-76f0-45fa-afe7-f6140ba6b6be",
+      "name": "Groq Chat Model4",
+      "credentials": {
+        "groqApi": {
+          "id": "m0QRvoAFCroyaf49",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Add a new field called 'myNewField' to the JSON of the item\nlet raw_data = \"\";\nvar jobs = $json.jobs_results;\nfor (let i = 0; i < jobs.length; i++) {\n  const job = jobs[i];\n  const title = job.title || \"N/A\";\n  const company = job.company_name || \"N/A\";\n  const location = job.location || \"N/A\";\n  const date = (job.detected_extensions && job.detected_extensions.posted_at) ? job.detected_extensions.posted_at : \"N/A\";\n  let desc = job.description ? job.description.substring(0, 1000).replace(/\\n/g, \" \") : \"No description\";\n\n  raw_data +=\n    `\\nJob #${i + 1}:\\n` +\n    `Title: ${title}\\n` +\n    `Company: ${company}\\n` +\n    `Location: ${location}\\n` +\n    `Date Posted: ${date}\\n` +\n    `Description: ${desc}\\n` +\n    `${'-'.repeat(40)}\\n`;\n}\nreturn {\"data\":raw_data};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2120,
+        220
+      ],
+      "id": "e034092f-bd96-44b8-bb17-10589bc5aaa4",
+      "name": "Code3"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "[\n  {\n    \"title\": \"Job Title\",\n    \"company\": \"Company Name\",\n    \"location\": \"Location\",\n    \"required_skills\": [\"skill1\", \"skill2\"],\n    \"experience_required\": 1,\n    \"description\": \"Job description text\",\n    \"date_posted\": \"X days ago\"\n  }\n]\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2480,
+        340
+      ],
+      "id": "78cc0a87-8aec-4908-9dd5-41d27abb3a51",
+      "name": "Structured Output Parser3"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        420,
+        1380
+      ],
+      "id": "f2793276-404d-4cfa-84a2-8b73415f4a98",
+      "name": "Schedule Trigger1"
+    },
+    {
+      "parameters": {
+        "collection": "skill_gap_finder_users",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.2,
+      "position": [
+        640,
+        1380
+      ],
+      "id": "1b11ece7-1fc8-45cf-ab56-6546a20338a9",
+      "name": "MongoDB3",
+      "credentials": {
+        "mongoDb": {
+          "id": "pmocupn47olIXuSs",
+          "name": "MongoDB account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        860,
+        1380
+      ],
+      "id": "f2e63ddf-155a-4aee-b52c-dda4c62e093a",
+      "name": "Loop Over Items1",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1080,
+        1180
+      ],
+      "id": "8add6c59-a86e-4655-b33f-f0b01ba4a0ba",
+      "name": "No Operation, do nothing1"
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "name",
+              "value": "={{ $json.name }}"
+            },
+            {
+              "name": "email",
+              "value": "={{ $json.email }}"
+            },
+            {
+              "name": "job_title",
+              "value": "={{ $json.major_skill }}"
+            },
+            {
+              "name": "location",
+              "value": "={{ $json.location }}"
+            },
+            {
+              "name": "skills",
+              "value": "={{ $json.skills }}"
+            }
+          ],
+          "number": [
+            {
+              "name": "work_experience",
+              "value": "={{ $json.work_experience }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Set2",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        1080,
+        1380
+      ],
+      "typeVersion": 1,
+      "id": "02250303-734e-48bc-b02e-1ea4565658bc"
+    },
+    {
+      "parameters": {
+        "html": "<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"UTF-8\" />\n  <title>Job Opportunities</title>\n</head>\n<body>\n  <div style=\"background-color:#ffffff; padding:20px; max-width:700px; margin:auto; font-family:Arial, sans-serif;\">\n    <h1 style=\"color:#ff6d5a; font-size:24px; text-align:center;\">Job Opportunities</h1>\n\n    {{ $json.body }}\n\n    <p style=\"text-align:center; color:#999; font-size:14px; margin-top:32px;\">This list was generated automatically using n8n</p>\n  </div>\n<script>\n  // Assume $json.output is an array of job objects\nconst jobs = $json.output;\n\nconst jobCards = jobs.map(job => `\n  <div style=\"border:1px solid #ddd; border-radius:8px; padding:16px; margin:16px 0; background-color:#fafafa;\">\n    <h2 style=\"color:#333; font-size:18px; margin:0 0 8px;\">${job.title}</h2>\n    <p style=\"margin:4px 0;\"><strong style=\"color:#555;\">Company:</strong> ${job.company}</p>\n    <p style=\"margin:4px 0;\"><strong style=\"color:#555;\">Location:</strong> ${job.location}</p>\n    <p style=\"margin:4px 0;\"><strong style=\"color:#555;\">Date Posted:</strong> ${job.date_posted}</p>\n    <p style=\"margin:12px 0 0; color:#444;\">${job.description}</p>\n  </div>\n`).join('');\n\nreturn [\n  {\n    json: {\n      body: jobCards\n    }\n  }\n];\n\n</script>\n</body>\n</html>\n"
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        3140,
+        420
+      ],
+      "id": "d785bfd9-2913-47d9-ad3d-80e63ee38fa8",
+      "name": "HTML3"
+    },
+    {
+      "parameters": {
+        "fromEmail": "yogeshkis77@gmail.com",
+        "toEmail": "={{ $('Split Out').item.json.email }}",
+        "subject": "Jobs ",
+        "html": "={{ $json.html }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        3580,
+        420
+      ],
+      "id": "e771c51f-1af8-42f9-959d-90ed8016c756",
+      "name": "Send email3",
+      "webhookId": "8f2cbde4-5944-4735-980f-fbb23dc735a6",
+      "credentials": {
+        "smtp": {
+          "id": "QRE7G5EdJqpOiJxb",
+          "name": "SMTP account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const jobs = $json.output;\nconst ngrokBase = \"https://44c7234bef16.ngrok-free.app/webhook/ujui\";\nconst userId = $item(0).$node[\"Split Out\"].json.id;\nconst applyLink = `${ngrokBase}?user_id=${userId}`;\nconst jobCards = jobs.map(job => {\n  let kisworksSection = '';\n  if (job.job_title_kis && job.experience_kis && job.apply_link_kis) {\n    kisworksSection = `\n      <div style=\"border:2px solid #4CAF50; border-radius:8px; padding:16px; margin:16px 0; background-color:#f9fff9;\">\n        <h2 style=\"color:#2e7d32; font-size:18px; margin:0 0 8px;\">${job.job_title_kis} (Kisworks)</h2>\n        <p style=\"margin:4px 0;\"><strong style=\"color:#555;\">Experience:</strong> ${job.experience_kis}</p>\n        <p style=\"margin:4px 0;\">\n          <a href=\"${applyLink}\" style=\"color:#4CAF50; text-decoration:none; font-weight:bold;\">Apply Now</a>\n        </p>\n      </div>\n    `;\n  }\n\n  let externalJobSection = `\n    <div style=\"border:1px solid #ddd; border-radius:8px; padding:16px; margin:16px 0; background-color:#fafafa;\">\n      <h2 style=\"color:#333; font-size:18px; margin:0 0 8px;\">${job.title}</h2>\n      <p style=\"margin:4px 0;\"><strong style=\"color:#555;\">Company:</strong> ${job.company}</p>\n      <p style=\"margin:4px 0;\"><strong style=\"color:#555;\">Location:</strong> ${job.location}</p>\n      <p style=\"margin:4px 0;\"><strong style=\"color:#555;\">Date Posted:</strong> ${job.date_posted}</p>\n      <p style=\"margin:12px 0 0; color:#444;\">${job.description}</p>\n    </div>\n  `;\n\n  return kisworksSection + externalJobSection;\n}).join('');\n\nreturn [\n  {\n    json: {\n      body: jobCards\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2920,
+        420
+      ],
+      "id": "e08cece7-a512-46aa-b014-b5b229c004ca",
+      "name": "Code2"
+    },
+    {
+      "parameters": {
+        "content": "## Automatic Job posts sending through email and saving the user  as input as CV\n",
+        "height": 960,
+        "width": 4040,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -180,
+        80
+      ],
+      "id": "58012d11-2df0-4cc6-9fe2-4dcaf1598f03",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "fromEmail": "yogeshkis77@gmail.com",
+        "toEmail": "={{ $('Set2').item.json.email }}",
+        "subject": "Jobs",
+        "html": "={{ $json.html }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        3200,
+        1500
+      ],
+      "id": "ce3266ca-f605-4f0e-8d66-9cbd8db42dc9",
+      "name": "Send email4",
+      "webhookId": "8f2cbde4-5944-4735-980f-fbb23dc735a6",
+      "credentials": {
+        "smtp": {
+          "id": "QRE7G5EdJqpOiJxb",
+          "name": "SMTP account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Scheduler for email  to users\n",
+        "height": 920,
+        "width": 3320,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        160,
+        1040
+      ],
+      "id": "d0b39b54-f1e4-4d9e-9426-fa2ea1cc1d94",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        3360,
+        420
+      ],
+      "id": "e11a09c1-99ab-4b75-aad2-c231663a447a",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://jobscrapper.krishnais.com/scrap",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2120,
+        620
+      ],
+      "id": "121aced7-83c9-4731-a4c4-e6b91150814f",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "_id",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        1460,
+        420
+      ],
+      "id": "d9d1c573-e0f3-4e73-a6be-6b3cc7ca85ce",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are given an HTML snippet that contains job listings inside a table. \nThe HTML is here:\n{{ $json.data }}\n\nThe user has a major skill: {{ $('Split Out').item.json.major_skill }}\nExtract only job listings where the job title or category matches the user's major skill (case-insensitive).\nReturn ONLY a JSON array (NOT an object, NOT wrapped inside any key) of objects in this format:\n[\n  {\n    \"job_title_kis\": \"string\",\n    \"experience_kis\": \"string\",\n    \"apply_link_kis\": \"string\"\n  }\n]\n\nIf no matching job is found, return an empty array: []",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        2340,
+        620
+      ],
+      "id": "37e2c635-08db-47b7-8ba1-6bbcc0be4f34",
+      "name": "AI Agent",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "model": "meta-llama/llama-4-maverick-17b-128e-instruct",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        2360,
+        840
+      ],
+      "id": "60f32816-d11f-4179-bbd6-512a1f28a2fa",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "m0QRvoAFCroyaf49",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "[\n  {\n    \"job_title_kis\": \"Job Title\",\n    \"experience_kis\": \"1\",\n    \"apply_link_kis\": \"https://.../\"\n  }\n]"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2480,
+        840
+      ],
+      "id": "c3a65511-ad5d-48ae-bae3-de3a4e199396",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        2700,
+        420
+      ],
+      "id": "8eaf6930-caff-4f4b-86f0-2c2f7fd3a8c0",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "operation": "google_jobs",
+        "q": "={{ $json.major_skill }} in {{ $json.location }}",
+        "additionalFields": {},
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-serpapi.serpApi",
+      "typeVersion": 1,
+      "position": [
+        1520,
+        1180
+      ],
+      "id": "0574ed0c-d6e9-4ca5-b39c-e9e433627e2d",
+      "name": "Google_jobs search",
+      "credentials": {
+        "serpApi": {
+          "id": "vZpUgUDPTvRr6dkI",
+          "name": "SerpAPI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "91ce2b2b-b28c-464f-946a-b18cc337ef98",
+              "name": "jobs_results",
+              "value": "={{ $json.jobs_results }}",
+              "type": "array"
+            },
+            {
+              "id": "ed5f4adb-0d66-431a-884f-4e847436e6d7",
+              "name": "work_experience",
+              "value": "={{ $('Split Out1').item.json.work_experience }}",
+              "type": "string"
+            },
+            {
+              "id": "5cd82169-71da-4492-9925-367907c0f159",
+              "name": "skills",
+              "value": "={{ $('Split Out1').item.json.skills }}",
+              "type": "array"
+            },
+            {
+              "id": "85b02ef2-fc6b-4efc-bdab-f2c846dd5f7e",
+              "name": "major_skill",
+              "value": "={{ $('Split Out1').item.json.major_skill }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1740,
+        1180
+      ],
+      "id": "f3dd5750-3c6f-456e-9051-1655e9bf8f3f",
+      "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are given:\n\n- Job results: {{ $json.data }} \n Each job includes fields such as title, company_name, location, required_skills (list), experience_required (years), description, and date_posted.\n- The user's skills: {{ $('Edit Fields2').item.json.skills }}  \n- The user's total work experience in years: {{ $('Edit Fields2').item.json.work_experience }}  \n- The user's major skill: {{ $('Edit Fields2').item.json.major_skill }}\n\nYour task:\n\n1. Filter the job results to include **only** jobs where:\n   - The job's required skills include the user's major skill or any closely related technologies/frameworks (e.g., if major skill is \"Python\", also consider \"Django\", \"Flask\", \"FastAPI\").\n   - The required experience for the job is less than or equal to the user's total work experience in years.\n\n2. For each selected job, output the following fields exactly as JSON objects in a JSON array:\n   - title (job title)\n   - company (company name)\n   - location (job location)\n   - required_skills (as a comma-separated string or array)\n   - experience_required (years required)\n   - description (short summary or full description)\n   - date_posted (in a readable format)\n\nIf no jobs match the criteria, return an empty JSON array: `[]`\n\nOnly output the JSON array and nothing else.\n",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        2180,
+        1080
+      ],
+      "id": "1db7a191-e8a2-4ca4-a4c0-1b72731dfdbc",
+      "name": "AI Agent5"
+    },
+    {
+      "parameters": {
+        "model": "meta-llama/llama-4-maverick-17b-128e-instruct",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        2200,
+        1300
+      ],
+      "id": "2ba6c46c-92dd-4129-8edb-2b030f0e172a",
+      "name": "Groq Chat Model5",
+      "credentials": {
+        "groqApi": {
+          "id": "m0QRvoAFCroyaf49",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Add a new field called 'myNewField' to the JSON of the item\nlet raw_data = \"\";\nvar jobs = $json.jobs_results;\nfor (let i = 0; i < jobs.length; i++) {\n  const job = jobs[i];\n  const title = job.title || \"N/A\";\n  const company = job.company_name || \"N/A\";\n  const location = job.location || \"N/A\";\n  const date = (job.detected_extensions && job.detected_extensions.posted_at) ? job.detected_extensions.posted_at : \"N/A\";\n  let desc = job.description ? job.description.substring(0, 1000).replace(/\\n/g, \" \") : \"No description\";\n\n  raw_data +=\n    `\\nJob #${i + 1}:\\n` +\n    `Title: ${title}\\n` +\n    `Company: ${company}\\n` +\n    `Location: ${location}\\n` +\n    `Date Posted: ${date}\\n` +\n    `Description: ${desc}\\n` +\n    `${'-'.repeat(40)}\\n`;\n}\nreturn {\"data\":raw_data};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1960,
+        1180
+      ],
+      "id": "09842a3b-2502-4da7-bf92-25afc7ddee7a",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "[\n  {\n    \"title\": \"Job Title\",\n    \"company\": \"Company Name\",\n    \"location\": \"Location\",\n    \"required_skills\": [\"skill1\", \"skill2\"],\n    \"experience_required\": 1,\n    \"description\": \"Job description text\",\n    \"date_posted\": \"X days ago\"\n  }\n]\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2320,
+        1300
+      ],
+      "id": "5a44da9f-4ed4-421d-b0e7-ffe92f43620f",
+      "name": "Structured Output Parser4"
+    },
+    {
+      "parameters": {
+        "html": "<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"UTF-8\" />\n  <title>Job Opportunities</title>\n</head>\n<body>\n  <div style=\"background-color:#ffffff; padding:20px; max-width:700px; margin:auto; font-family:Arial, sans-serif;\">\n    <h1 style=\"color:#ff6d5a; font-size:24px; text-align:center;\">Job Opportunities</h1>\n\n    {{ $json.body }}\n\n    <p style=\"text-align:center; color:#999; font-size:14px; margin-top:32px;\">This list was generated automatically using n8n</p>\n  </div>\n<script>\n  // Assume $json.output is an array of job objects\nconst jobs = $json.output;\n\nconst jobCards = jobs.map(job => `\n  <div style=\"border:1px solid #ddd; border-radius:8px; padding:16px; margin:16px 0; background-color:#fafafa;\">\n    <h2 style=\"color:#333; font-size:18px; margin:0 0 8px;\">${job.title}</h2>\n    <p style=\"margin:4px 0;\"><strong style=\"color:#555;\">Company:</strong> ${job.company}</p>\n    <p style=\"margin:4px 0;\"><strong style=\"color:#555;\">Location:</strong> ${job.location}</p>\n    <p style=\"margin:4px 0;\"><strong style=\"color:#555;\">Date Posted:</strong> ${job.date_posted}</p>\n    <p style=\"margin:12px 0 0; color:#444;\">${job.description}</p>\n  </div>\n`).join('');\n\nreturn [\n  {\n    json: {\n      body: jobCards\n    }\n  }\n];\n\n</script>\n</body>\n</html>\n"
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        2980,
+        1380
+      ],
+      "id": "d8c3da18-6f81-481e-86a1-321372e9846d",
+      "name": "HTML"
+    },
+    {
+      "parameters": {
+        "jsCode": "const jobs = $json.output;\nconst ngrokBase = \"https://44c7234bef16.ngrok-free.app/webhook/ujui\";\nconst userId = $item(0).$node[\"Split Out\"].json.id;\nconst applyLink = `${ngrokBase}?user_id=${userId}`;\nconst jobCards = jobs.map(job => {\n  let kisworksSection = '';\n  if (job.job_title_kis && job.experience_kis && job.apply_link_kis) {\n    kisworksSection = `\n      <div style=\"border:2px solid #4CAF50; border-radius:8px; padding:16px; margin:16px 0; background-color:#f9fff9;\">\n        <h2 style=\"color:#2e7d32; font-size:18px; margin:0 0 8px;\">${job.job_title_kis} (Kisworks)</h2>\n        <p style=\"margin:4px 0;\"><strong style=\"color:#555;\">Experience:</strong> ${job.experience_kis}</p>\n        <p style=\"margin:4px 0;\">\n          <a href=\"${applyLink}\" style=\"color:#4CAF50; text-decoration:none; font-weight:bold;\">Apply Now</a>\n        </p>\n      </div>\n    `;\n  }\n\n  let externalJobSection = `\n    <div style=\"border:1px solid #ddd; border-radius:8px; padding:16px; margin:16px 0; background-color:#fafafa;\">\n      <h2 style=\"color:#333; font-size:18px; margin:0 0 8px;\">${job.title}</h2>\n      <p style=\"margin:4px 0;\"><strong style=\"color:#555;\">Company:</strong> ${job.company}</p>\n      <p style=\"margin:4px 0;\"><strong style=\"color:#555;\">Location:</strong> ${job.location}</p>\n      <p style=\"margin:4px 0;\"><strong style=\"color:#555;\">Date Posted:</strong> ${job.date_posted}</p>\n      <p style=\"margin:12px 0 0; color:#444;\">${job.description}</p>\n    </div>\n  `;\n\n  return kisworksSection + externalJobSection;\n}).join('');\n\nreturn [\n  {\n    json: {\n      body: jobCards\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2760,
+        1380
+      ],
+      "id": "257180f6-223c-4238-a762-c30b7f2cb8ce",
+      "name": "Code4"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://92a0667d2791.ngrok-free.app/scrap",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1960,
+        1580
+      ],
+      "id": "e3ec7060-d01a-4d87-b5bb-afb76e3f2b5b",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "_id",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        1300,
+        1380
+      ],
+      "id": "33aa5eef-396f-46a7-82c5-c0f994ecc7ed",
+      "name": "Split Out1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are given an HTML snippet that contains job listings inside a table. \nThe HTML is here:\n{{ $json.data }}\n\nThe user has a major skill: {{ $('Split Out1').item.json.major_skill }}\nExtract only job listings where the job title or category matches the user's major skill (case-insensitive).\nReturn ONLY a JSON array (NOT an object, NOT wrapped inside any key) of objects in this format:\n[\n  {\n    \"job_title_kis\": \"string\",\n    \"experience_kis\": \"string\",\n    \"apply_link_kis\": \"string\"\n  }\n]\n\nIf no matching job is found, return an empty array: []",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        2180,
+        1580
+      ],
+      "id": "19f45eab-d6ba-45f5-a4a2-1ac34ab06daa",
+      "name": "AI Agent1",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "model": "meta-llama/llama-4-maverick-17b-128e-instruct",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        2200,
+        1800
+      ],
+      "id": "fc33733b-cb9a-4897-9f59-dd54de4634d2",
+      "name": "Groq Chat Model1",
+      "credentials": {
+        "groqApi": {
+          "id": "m0QRvoAFCroyaf49",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "[\n  {\n    \"job_title_kis\": \"Job Title\",\n    \"experience_kis\": \"1\",\n    \"apply_link_kis\": \"https://.../\"\n  }\n]"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2320,
+        1800
+      ],
+      "id": "fe6e9ed9-434c-48d9-9f18-c1238f4f93fd",
+      "name": "Structured Output Parser1"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        2540,
+        1380
+      ],
+      "id": "ae1d2b9e-21b0-4af2-bc13-98a0b46519b0",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const binary = $(\"Webhook1\").item.binary.file;\nreturn [\n  {\n    json: {\n      cv: {\n        fileName: binary.fileName,\n        mimeType: binary.mimeType,\n        data: binary.data // Base64 content\n      }\n    }\n  }\n];\n \n "
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        420
+      ],
+      "id": "d597c7b9-ac4e-4164-980f-796996c44bda",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "content": "## Auto apply CV sending through mail \n",
+        "height": 420,
+        "width": 1560,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        160,
+        1720
+      ],
+      "id": "f34ba7f5-8c65-4799-b054-2c7f4c324b7a",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "path": "ujui",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Webhook - Apply Now",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        440,
+        1860
+      ],
+      "id": "142ef44b-5e5b-47c6-8754-4a67d2e8ff81",
+      "webhookId": "6201c755-3d3f-407c-b0be-d8d37131364d"
+    },
+    {
+      "parameters": {
+        "collection": "skill_gap_finder_users",
+        "options": {},
+        "query": "={\n  \"_id\": \"{{ $json.query.user_id }}\"\n}\n"
+      },
+      "name": "MongoDB - Fetch User",
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        1860
+      ],
+      "id": "1b29f307-e1ad-4024-9288-29a0a0c60adb",
+      "credentials": {
+        "mongoDb": {
+          "id": "pmocupn47olIXuSs",
+          "name": "MongoDB account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "yogeshkis77@gmail.com",
+        "toEmail": "=yogeshkis77@gmail.com",
+        "subject": "=Applied for the post --Test n8n",
+        "emailFormat": "both",
+        "text": "=Name : {{ $('MongoDB - Fetch User').item.json.name }}\nWork Experience : {{ $('MongoDB - Fetch User').item.json.work_experience }}\nSkills :{{ $('MongoDB - Fetch User').item.json.skills }}\nMajor Skill : {{ $('MongoDB - Fetch User').item.json.major_skill }}",
+        "options": {
+          "attachments": "cvFile"
+        }
+      },
+      "name": "Send email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1100,
+        1860
+      ],
+      "id": "d64d5865-407f-4455-b265-ad61c68198ae",
+      "webhookId": "188c3ff1-5961-41b7-aa02-c7d7b9467c84",
+      "credentials": {
+        "smtp": {
+          "id": "QRE7G5EdJqpOiJxb",
+          "name": "SMTP account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "redirect",
+        "redirectURL": "https://jobscrapper.krishnais.com/success",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1320,
+        1860
+      ],
+      "id": "33c29dcd-d09e-4067-976b-993df3d090c8",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const cv = $json.cv;   // your MongoDB document field\n\nreturn [\n  {\n    binary: {\n      cvFile: {\n        data: cv.data,              // base64 PDF\n        fileName: cv.fileName,      // Sunny_Kumar_CV.pdf\n        mimeType: cv.mimeType       // application/pdf\n      }\n    }\n   \n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        1860
+      ],
+      "id": "5ac6fa8c-ad16-44ad-a600-8305b1253e65",
+      "name": "Code5"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "MongoDB2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser2": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent2": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MongoDB2": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google_jobs search2": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Code3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model4": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent4",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code3": {
+      "main": [
+        [
+          {
+            "node": "AI Agent4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser3": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent4",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent4": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger1": {
+      "main": [
+        [
+          {
+            "node": "MongoDB3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MongoDB3": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items1": {
+      "main": [
+        [
+          {
+            "node": "No Operation, do nothing1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set2": {
+      "main": [
+        [
+          {
+            "node": "Split Out1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML3": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code2": {
+      "main": [
+        [
+          {
+            "node": "HTML3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send email4": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook": {
+      "main": [
+        [
+          {
+            "node": "Send email3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Google_jobs search2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Code2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google_jobs search": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent5": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model5": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent5",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "AI Agent5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser4": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent5",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code4": {
+      "main": [
+        [
+          {
+            "node": "HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out1": {
+      "main": [
+        [
+          {
+            "node": "Google_jobs search",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Code4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML": {
+      "main": [
+        [
+          {
+            "node": "Send email4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook - Apply Now": {
+      "main": [
+        [
+          {
+            "node": "MongoDB - Fetch User",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MongoDB - Fetch User": {
+      "main": [
+        [
+          {
+            "node": "Code5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send email": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code5": {
+      "main": [
+        [
+          {
+            "node": "Send email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "75889d0d-cb46-45de-b42d-8af246d43201",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3fb6795730ca995be11d574caa716509d5287868685614758f0edcf8c3d74f8c"
+  },
+  "id": "hwWbaruBX0trXaAK",
+  "tags": []
+}
